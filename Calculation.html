@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Print Settings & Cost</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #1e1e2f, #3a3a5a);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-attachment: fixed;
+    }
+    .glass-card {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 15px;
+        padding: 25px;
+        width: 95%;
+        max-width: 450px;
+        color: white;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        animation: fadeIn 0.5s ease-in-out;
+    }
+    h2 {
+        text-align: center;
+        margin-bottom: 15px;
+    }
+    label {
+        display: block;
+        margin-top: 10px;
+        font-size: 0.9rem;
+        opacity: 0.8;
+    }
+    select, input {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: none;
+        margin-top: 5px;
+        margin-bottom: 10px;
+        font-size: 1rem;
+        background: rgba(255,255,255,0.2);
+        color: white;
+        outline: none;
+    }
+    select option {
+        color: black;
+    }
+    .range-inputs {
+        display: none;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    .cost-display {
+        margin-top: 15px;
+        padding: 15px;
+        background: rgba(0,0,0,0.25);
+        border-radius: 10px;
+        font-size: 1.2rem;
+        text-align: center;
+        font-weight: bold;
+    }
+    button {
+        margin-top: 20px;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        cursor: pointer;
+        color: white;
+        background: linear-gradient(90deg, #00c6ff, #0072ff);
+        transition: transform 0.2s;
+    }
+    button:hover {
+        transform: scale(1.03);
+    }
+    @keyframes fadeIn {
+        from {opacity: 0; transform: translateY(10px);} 
+        to {opacity: 1; transform: translateY(0);}
+    }
+</style>
+</head>
+<body>
+<div class="glass-card">
+    <h2>Print Settings</h2>
+    <p id="fileNamePreview" style="text-align:center; font-size:0.9rem; opacity:0.7;">Loading file...</p>
+
+    <label for="colorMode">Color Mode</label>
+    <select id="colorMode">
+        <option value="color">Color</option>
+        <option value="bw">Black & White</option>
+    </select>
+
+    <label for="paperSize">Paper Size</label>
+    <select id="paperSize">
+        <option value="A4">A4</option>
+        <option value="A3">A3</option>
+        <option value="Letter">Letter</option>
+    </select>
+
+    <label for="duplex">Duplex</label>
+    <select id="duplex">
+        <option value="single">Single Side</option>
+        <option value="double">Double Side</option>
+    </select>
+
+    <label for="pageRangeType">Page Range</label>
+    <select id="pageRangeType">
+        <option value="whole">Whole Document</option>
+        <option value="custom">Custom Range</option>
+        <option value="exceptFirst">Except First Page</option>
+    </select>
+
+    <div class="range-inputs" id="customRangeInputs">
+        <input type="number" id="fromPage" min="1" value="1">
+        <input type="number" id="toPage" min="1" value="1">
+    </div>
+
+    <label for="copies">Number of Copies</label>
+    <input type="number" id="copies" value="1" min="1">
+
+    <div class="cost-display" id="costDisplay">Cost: ₹0.00</div>
+
+    <button onclick="confirmSettings()">Confirm & Join Queue</button>
+</div>
+
+<script>
+    const fileName = localStorage.getItem("uploadedFileName") || "No file selected";
+    const totalPages = parseInt(localStorage.getItem("totalPages")) || 10; // Replace with actual backend value
+
+    document.getElementById("fileNamePreview").innerText = fileName;
+    document.getElementById("fromPage").max = totalPages;
+    document.getElementById("toPage").max = totalPages;
+
+    const colorMode = document.getElementById("colorMode");
+    const pageRangeType = document.getElementById("pageRangeType");
+    const fromPage = document.getElementById("fromPage");
+    const toPage = document.getElementById("toPage");
+    const copies = document.getElementById("copies");
+    const costDisplay = document.getElementById("costDisplay");
+    const customRangeInputs = document.getElementById("customRangeInputs");
+
+    pageRangeType.addEventListener("change", () => {
+        customRangeInputs.style.display = pageRangeType.value === "custom" ? "flex" : "none";
+        calculateCost();
+    });
+
+    function calculateCost() {
+        let basePrice = (colorMode.value === "color") ? 5 : 2;
+        let pages = 0;
+
+        if (pageRangeType.value === "custom") {
+            pages = Math.max(0, parseInt(toPage.value) - parseInt(fromPage.value) + 1);
+        } else if (pageRangeType.value === "exceptFirst") {
+            pages = Math.max(0, totalPages - 1);
+        } else {
+            pages = totalPages;
+        }
+
+        let total = basePrice * pages * parseInt(copies.value);
+        costDisplay.innerText = "Cost: ₹" + total.toFixed(2);
+    }
+
+    [colorMode, fromPage, toPage, copies].forEach(el => {
+        el.addEventListener("input", calculateCost);
+    });
+
+    function confirmSettings() {
+        alert("Settings confirmed. Redirecting to queue...");
+        window.location.href = "queue.html";
+    }
+
+    calculateCost();
+</script>
+</body>
+</html>

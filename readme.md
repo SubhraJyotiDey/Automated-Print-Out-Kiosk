@@ -1,0 +1,1 @@
+Just an innitiative to make an opensource Printout kiosk for college campuses
